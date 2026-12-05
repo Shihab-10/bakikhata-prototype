@@ -1,0 +1,59 @@
+{
+  "expo": {
+    "name": "BakiKhata",
+    "slug": "baki-khata-10",
+    "scheme": "bakikhata",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-secure-store",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "বাকি খাতায় ভয়েসে হিসাব লেখার জন্য মাইক্রোফোন ব্যবহার করা হবে।",
+          "speechRecognitionPermission": "আপনার কথাকে লেখায় রূপান্তর করতে Speech Recognition ব্যবহার করা হবে।",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox",
+            "com.google.android.as"
+          ]
+        }
+      ]
+    ],
+    "android": {
+      "package": "com.bakikhata.app",
+      "permissions": [
+        "RECORD_AUDIO",
+        "INTERNET",
+        "ACCESS_NETWORK_STATE"
+      ]
+    },
+    "ios": {
+      "bundleIdentifier": "com.bakikhata.app",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "বাকি খাতায় ভয়েসে হিসাব লেখার জন্য মাইক্রোফোন ব্যবহার করা হবে।",
+        "NSSpeechRecognitionUsageDescription": "আপনার কথাকে লেখায় রূপান্তর করতে Speech Recognition ব্যবহার করা হবে।"
+      }
+    },
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "1fbed00c-1c4d-48b1-9db6-4b7bc2158baf"
+      }
+    },
+    "owner": "shihab-10s-team",
+    "web": {
+      "output": "single"
+    }
+  }
+}

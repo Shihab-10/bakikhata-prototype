@@ -1,0 +1,44 @@
+# Existing root .gitignore rules
+.env
+.env.*
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Existing mobile .gitignore rule
+expo-env.d.ts
+
+# Dependencies and generated files
+node_modules/
+.expo/
+dist/
+web-build/
+coverage/
+android/
+ios/
+.git/
+.DS_Store
+
+# Local databases - protect customer records
+*.db
+*.sqlite
+*.sqlite3
+
+# Local backups
+*.bak
+*.log
+dependency-backup-*/
+expo-repair-backup-*/
+dev-client-backup-*/
+
+# Sensitive credentials
+credentials.json
+credentials/
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
