@@ -1,0 +1,26 @@
+import React,{useEffect,useState} from 'react';
+import { Text,View,Alert,Pressable,StyleSheet } from 'react-native';
+import { router,useLocalSearchParams } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { Screen } from '@/components/Screen';
+import { Card,Button,Field,Pill } from '@/components/UI';
+import { useTheme } from '@/theme/ThemeContext';
+import type { ThemeColors } from '@/constants/theme';
+import { useLanguage } from '@/i18n/LanguageContext';
+import { listCustomers,addLedgerLocal,type Customer } from '@/lib/localDb';
+import { toPaisa,formatMoneyMinor } from '@/lib/format';
+import { localizeErrorMessage } from '@/i18n/errorMessages';
+import { getDemoCustomerFields } from '@/i18n/demoContent';
+import { useDemoMode } from '@/i18n/useDemoMode';
+import { syncPendingOperations } from '@/lib/sync';
+export default function Entry(){const { colors } = useTheme();const s=makeStyles(colors);const { t, language } = useLanguage();const isDemo=useDemoMode();const params=useLocalSearchParams<{customerId?:string;type?:string}>();const [type,setType]=useState<'DUE'|'PAYMENT'>(params.type==='PAYMENT'?'PAYMENT':'DUE');const [customers,setCustomers]=useState<Customer[]>([]);const [customerId,setCustomerId]=useState(params.customerId||'');const [amount,setAmount]=useState('');const [note,setNote]=useState('');const [busy,setBusy]=useState(false);
+ useEffect(()=>{listCustomers().then(setCustomers);},[]);const selected=customers.find(c=>c.id===customerId);const selectedDisplay=selected?getDemoCustomerFields(selected,language,isDemo):null;const minor=toPaisa(amount);
+ const save=async()=>{if(!customerId){Alert.alert(t('entry.customerRequired'),t('entry.customerRequiredMessage'));return;}if(!minor){Alert.alert(t('entry.amountRequired'),t('entry.amountRequiredMessage'));return;}setBusy(true);try{await addLedgerLocal({customer_id:customerId,entry_type:type,amount_minor:minor,note});try{await syncPendingOperations();}catch{}Alert.alert(t('entry.saved'),`${selectedDisplay?.name||t('common.customer')} · ${formatMoneyMinor(minor,language)}\n${t('entry.savedMessage')}`);router.back();}catch(e){Alert.alert(t('entry.notSaved'),localizeErrorMessage(e,language,t));}finally{setBusy(false);}};
+ return <Screen><Pressable onPress={()=>router.back()} style={s.back}><Ionicons name="arrow-back" size={20} color={colors.ink}/><Text style={s.backText}>{t('common.back')}</Text></Pressable><Text style={s.title}>{t('entry.title')}</Text><View style={s.toggle}><Pressable onPress={()=>setType('DUE')} style={[s.toggleBtn,type==='DUE'&&{backgroundColor:colors.redStrong}]}><Text style={[s.toggleText,type==='DUE'&&{color:'white'}]}>{t('entry.due')}</Text></Pressable><Pressable onPress={()=>setType('PAYMENT')} style={[s.toggleBtn,type==='PAYMENT'&&{backgroundColor:colors.greenStrong}]}><Text style={[s.toggleText,type==='PAYMENT'&&{color:'white'}]}>{t('entry.payment')}</Text></Pressable></View>
+ <Card><Text style={s.label}>{t('entry.selectCustomer')}</Text><View style={s.customerList}>{customers.map(c=>{const display=getDemoCustomerFields(c,language,isDemo);return <Pressable key={c.id} onPress={()=>setCustomerId(c.id)} style={[s.customerChip,customerId===c.id&&s.customerChipActive]}><Text style={[s.customerName,customerId===c.id&&{color:colors.green}]}>{display.name}{display.alias?` · ${display.alias}`:''}</Text></Pressable>;})}</View>{selected&&<Pill text={t('entry.currentDue', { amount: formatMoneyMinor(selected.balance_minor,language) })} tone={selected.balance_minor>0?'red':'green'}/>}</Card>
+ <Card><Field label={t('entry.amount')} value={amount} onChangeText={setAmount} keyboardType="numeric" placeholder={t('entry.amountPlaceholder')}/><View style={s.shortcuts}>{(language==='bn'?['১০০','৫০০','১,০০০','২,০০০']:['100','500','1,000','2,000']).map(v=><Pressable key={v} onPress={()=>setAmount(v.replace(',',''))} style={s.shortcut}><Text style={s.shortcutText}>৳ {v}</Text></Pressable>)}</View><Field label={t('entry.note')} value={note} onChangeText={setNote} placeholder={t('entry.notePlaceholder')}/></Card>
+ <Button title={busy?t('entry.saving'):`${t('entry.confirm')} · ${formatMoneyMinor(minor,language)}`} onPress={save} disabled={busy}/><Text style={s.safe}>{t('entry.safe')}</Text>
+ </Screen>;
+}
+function makeStyles(colors: ThemeColors) { return StyleSheet.create({back:{flexDirection:'row',alignItems:'center',gap:8},backText:{fontWeight:'700',color:colors.ink},title:{fontSize:26,fontWeight:'900',color:colors.ink},toggle:{flexDirection:'row',backgroundColor:colors.surface3,borderRadius:16,padding:4},toggleBtn:{flex:1,minHeight:50,borderRadius:13,alignItems:'center',justifyContent:'center'},toggleText:{fontSize:16,fontWeight:'900',color:colors.ink},label:{fontSize:14,fontWeight:'900',color:colors.ink},customerList:{flexDirection:'row',flexWrap:'wrap',gap:8},customerChip:{padding:10,borderRadius:12,backgroundColor:colors.surface2,borderWidth:1,borderColor:colors.line},customerChipActive:{backgroundColor:colors.greenSoft,borderColor:colors.green},customerName:{fontSize:13,color:colors.ink,fontWeight:'700'},shortcuts:{flexDirection:'row',gap:7,flexWrap:'wrap'},shortcut:{paddingHorizontal:13,paddingVertical:9,backgroundColor:colors.surface3,borderRadius:99},shortcutText:{color:colors.green,fontWeight:'800'},safe:{fontSize:12,color:colors.muted,textAlign:'center'}});
+}

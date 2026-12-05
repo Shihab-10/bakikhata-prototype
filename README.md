@@ -125,3 +125,11 @@ A retry with the same operation ID is not counted twice. Confirmed entries shoul
 ## Firebase Google Authentication
 
 See `docs/FIREBASE_AUTH_SETUP_BN.md` for Firebase project setup, Google provider enablement, local configuration, and deployment notes. Demo and mobile/password login remain available when Firebase is not configured.
+
+## Latest Expo mobile app
+
+The current Expo/React Native prototype is preserved in `prototype-01/mobile`.
+Its FastAPI source is in `prototype-01/backend`, with setup and project notes
+in `prototype-01/docs`. The Vercel web preview builds the Expo app; local Demo
+mode works without a cloud API. Cloud login and sync require a configured
+production `EXPO_PUBLIC_API_URL`.
