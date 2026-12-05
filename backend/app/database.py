@@ -42,10 +42,11 @@ if DATABASE_URL.startswith("sqlite:///./"):
     db_path.parent.mkdir(parents=True, exist_ok=True)
     DATABASE_URL = f"sqlite:///{db_path.as_posix()}"
 
-connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
 engine_options = {"pool_pre_ping": True}
 
-if DATABASE_URL.startswith("postgresql+psycopg://"):
+if DATABASE_URL.startswith("sqlite"):
+    engine_options["connect_args"] = {"check_same_thread": False}
+elif DATABASE_URL.startswith("postgresql+psycopg://"):
     engine_options.update({
         "pool_size": 1,
         "max_overflow": 0,
@@ -53,7 +54,7 @@ if DATABASE_URL.startswith("postgresql+psycopg://"):
         "connect_args": {"connect_timeout": 10},
     })
 
-engine = create_engine(DATABASE_URL, connect_args=connect_args, **engine_options)
+engine = create_engine(DATABASE_URL, **engine_options)
 
 if DATABASE_URL.startswith("sqlite"):
     @event.listens_for(engine, "connect")
